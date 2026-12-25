@@ -68,14 +68,22 @@ Estimated with OLS in R.
 - **Omitted variables:** team quality, chance quality (xG) and conditions such as weather are not in the model.
 - Results should therefore be read as a **conditional association**, not a causal effect.
 
-**Possible next steps:** a Poisson or negative binomial model for count data, and adding expected goals (xG) or team-strength variables.
+**What better data would add:**
+- **Shot quality (xG)** instead of raw shot counts, since a shot from 30 metres is not worth the same as one from the six-yard box.
+- **Minute-by-minute data** (e.g. shots until the first goal or red card) to separate cause from effect and address reverse causality.
+- **Team-level variables** such as possession, league position and key injuries to reduce noise from quality gaps between clubs.
+
+**Possible next steps:** a Poisson or negative binomial model for count data.
+
+📄 The full report (Hebrew) is available in [`reports/final_report.pdf`](reports/final_report.pdf).
 
 ## 📁 Repository Structure
 
 ```
 ├── part_a_simple_regression.R     # Part A: data preparation and simple regression
 ├── part_b_multiple_regression.R   # Part B: multiple regression, diagnostics, robustness
-├── reports/                       # Full project reports (Hebrew, PDF)
+├── reports/
+│   └── final_report.pdf           # Full final project report (Hebrew)
 ├── figures/
 │   ├── variable_distributions.png
 │   └── residual_diagnostics.png
