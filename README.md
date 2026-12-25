@@ -25,7 +25,7 @@ Control variables were chosen **a priori**, based on football reasoning, before 
 
 **Descriptive highlights:** an average match has about 2.72 goals (range 0–11), about 24 shots and about 11 corners. Red cards are rare (mean 0.14 per match, max 3).
 
-![Variable distributions](figures/variable_distributions.png)
+![Variable distributions](variable_distributions.png)
 
 ## 🔬 Model
 
@@ -56,7 +56,7 @@ Estimated with OLS in R.
 
 ## 🩺 Diagnostics & Robustness
 
-![Residual diagnostics](figures/residual_diagnostics.png)
+![Residual diagnostics](residual_diagnostics.png)
 
 - **Linearity:** residuals are centered around zero across fitted values, shots and red cards, with no curved pattern.
 - **Heteroskedasticity:** some evidence of non-constant variance, partly due to goals being a bounded, discrete count variable.
@@ -75,26 +75,23 @@ Estimated with OLS in R.
 
 **Possible next steps:** a Poisson or negative binomial model for count data.
 
-📄 The full report (Hebrew) is available in [`reports/final_report.pdf`](reports/final_report.pdf).
+📄 The full report (Hebrew) is available in [`final_report.pdf`](final_report.pdf).
 
 ## 📁 Repository Structure
 
 ```
-├── part_a_simple_regression.R     # Part A: data preparation and simple regression
-├── part_b_multiple_regression.R   # Part B: multiple regression, diagnostics, robustness
-├── reports/
-│   └── final_report.pdf           # Full final project report (Hebrew)
-├── figures/
-│   ├── variable_distributions.png
-│   └── residual_diagnostics.png
+├── epl_goals_analysis.R        # Full analysis: cleaning, simple & multiple regression, diagnostics, robustness check
+├── final_report.pdf            # Full final project report (Hebrew)
+├── variable_distributions.png
+├── residual_diagnostics.png
 └── README.md
 ```
 
 ## ▶️ How to Run
 
-1. Install R (≥ 4.0) and the packages loaded at the top of each script.
-2. Download the Premier League match dataset from Kaggle and place it in the project folder.
-3. Run `part_a_simple_regression.R`, then `part_b_multiple_regression.R`.
+1. Install R (≥ 4.0) and the packages `dplyr`, `ggplot2` and `patchwork`.
+2. Download the Premier League match dataset from Kaggle.
+3. Run `epl_goals_analysis.R` and select the CSV file when prompted.
 
 ## 🛠 Tools
 
