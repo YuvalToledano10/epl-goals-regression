@@ -1,6 +1,6 @@
-## 👥 כותבי הפרויקט# ⚽ What Drives Goals in the Premier League? A Linear Regression Analysis
+# ⚽ Do More Shots Mean More Goals? A Regression Analysis of 9,379 Premier League Matches
 
-A statistical modeling project in **R** that uses multiple linear regression to measure how different match variables affect the number of goals scored in English Premier League (EPL) matches.
+A statistical modeling project in **R** that uses multiple linear regression to estimate how shots, corners and red cards relate to the total number of goals scored in English Premier League (EPL) matches.
 
 > Team project for the Statistical Models course, Ben-Gurion University of the Negev.
 
@@ -8,62 +8,92 @@ A statistical modeling project in **R** that uses multiple linear regression to 
 
 ## 🎯 Research Question
 
-Which match-level factors are associated with the number of goals scored, and how strong is each effect?
+What factors are associated with the total number of goals in a Premier League match, and is there a linear relationship between the number of shots and the number of goals?
 
 ## 📊 Data
 
 | | |
 |---|---|
-| **Source** | [e.g. football-data.co.uk / Kaggle — add source + link] |
-| **Scope** | [e.g. EPL seasons 2018/19–2022/23, N matches] |
-| **Target variable** | Goals scored per match |
-| **Explanatory variables** | [e.g. shots, shots on target, possession, corners, fouls, home/away] |
+| **Source** | Public Premier League match dataset from Kaggle (seasons from 2000/01 onward) |
+| **Unit of observation** | A single Premier League match |
+| **Sample size** | 9,379 matches (no missing or invalid values were found) |
+| **Dependent variable (y)** | Total goals per match (home + away) |
+| **Main explanatory variable (x)** | Total shots per match (home + away) |
+| **Control variables** | Total corners, total red cards |
 
-## 🔬 Methodology
+Control variables were chosen **a priori**, based on football reasoning, before estimating the model — not by searching for significant p-values.
 
-1. **Data preparation:** cleaning, handling missing values and building the analysis dataset.
-2. **Exploratory analysis:** distributions of the variables and correlations with goals scored.
-3. **Model building:** fitting a multiple linear regression model and selecting the final set of variables.
-4. **Model evaluation:** checking regression assumptions (linearity, normality and homoscedasticity of residuals) and model fit.
-5. **Interpretation:** translating the coefficients into football insights.
+**Descriptive highlights:** an average match has about 2.72 goals (range 0–11), about 24 shots and about 11 corners. Red cards are rare (mean 0.14 per match, max 3).
 
-## 📈 Key Findings
+![Variable distributions](figures/variable_distributions.png)
 
-- [Finding 1 — e.g. each additional shot on target is associated with +0.XX goals, p < 0.001]
-- [Finding 2 — e.g. home advantage adds about 0.XX goals per match]
-- [Finding 3 — e.g. possession was not a significant predictor once shots were controlled for]
-- **Model fit:** R² = [0.XX], Adjusted R² = [0.XX]
+## 🔬 Model
 
-<!-- Add 1–2 plots here, e.g.:
-![Correlation matrix](figures/correlation_matrix.png)
-![Residual diagnostics](figures/residuals.png)
--->
+$$
+TotalGoals_i = \beta_0 + \beta_1 TotalShots_i + \beta_2 TotalCorners_i + \beta_3 TotalRedCards_i + u_i
+$$
+
+Estimated with OLS in R.
+
+## 📈 Results
+
+| Variable | Coefficient | Std. Error | t | p-value | 95% CI |
+|---|---|---|---|---|---|
+| Intercept | 1.4879 | 0.0800 | 18.61 | < 0.001 | [1.331, 1.645] |
+| **Total Shots** | **0.0716** | 0.0030 | 24.09 | < 0.001 | [0.066, 0.077] |
+| Total Corners | −0.0492 | 0.0048 | −10.22 | < 0.001 | [−0.059, −0.040] |
+| Total Red Cards | 0.0957 | 0.0421 | 2.27 | 0.023 | [0.013, 0.178] |
+
+**R² = 0.0604 · Adjusted R² = 0.0601**
+
+### Key findings
+
+- **Shots → goals:** holding corners and red cards constant, each additional shot is associated with **+0.072 goals** on average. In football terms, it takes about **14 extra shots** (13–15 by the confidence interval) to produce one additional goal.
+- **Corners have a negative effect (−0.049):** likely reflecting closed, defensive matches where defenders clear many balls out for corners instead of conceding.
+- **Red cards matter:** each red card is associated with about +0.096 goals (significant at 5%).
+- **Omitted variable bias:** the shots coefficient rose from 0.0638 in the simple model (shots only) to 0.0716 in the multiple model. Leaving out corners, which correlate positively with shots but negatively with goals, biased the simple estimate downward.
+- **Model fit:** the model explains about 6% of the variance in goals. This is low in absolute terms but typical for football data, which is noisy and shaped by many unobserved factors (tactics, goalkeeper quality, finishing quality).
+
+## 🩺 Diagnostics & Robustness
+
+![Residual diagnostics](figures/residual_diagnostics.png)
+
+- **Linearity:** residuals are centered around zero across fitted values, shots and red cards, with no curved pattern.
+- **Heteroskedasticity:** some evidence of non-constant variance, partly due to goals being a bounded, discrete count variable.
+- **Robustness check:** re-estimating the model with **log(goals + 1)** as the dependent variable reduced the residual standard error from 1.618 to 0.492. The shots effect stayed positive and highly significant (p < 2e-16): about **+2% goals per additional shot**, with Adjusted R² = 0.051.
+
+## ⚠️ Limitations
+
+- **Endogeneity and reverse causality:** goals also change shooting behavior. A team leading 3–0 may stop attacking, while a team trailing may shoot more out of desperation.
+- **Omitted variables:** team quality, chance quality (xG) and conditions such as weather are not in the model.
+- Results should therefore be read as a **conditional association**, not a causal effect.
+
+**Possible next steps:** a Poisson or negative binomial model for count data, and adding expected goals (xG) or team-strength variables.
 
 ## 📁 Repository Structure
 
 ```
-├── part_a_analysis.R    # Data preparation and exploratory analysis
-├── part_b_model.R       # Regression model, diagnostics and results
-├── report.pdf           # Full project report
+├── part_a_simple_regression.R     # Part A: data preparation and simple regression
+├── part_b_multiple_regression.R   # Part B: multiple regression, diagnostics, robustness
+├── reports/                       # Full project reports (Hebrew, PDF)
+├── figures/
+│   ├── variable_distributions.png
+│   └── residual_diagnostics.png
 └── README.md
 ```
 
 ## ▶️ How to Run
 
-1. Install R (≥ 4.0) and the required packages:
-   ```r
-   install.packages(c("tidyverse", "car", "ggplot2"))  # adjust to the packages you used
-   ```
-2. Place the dataset in the project folder.
-3. Run `part_a_analysis.R`, then `part_b_model.R`.
+1. Install R (≥ 4.0) and the packages loaded at the top of each script.
+2. Download the Premier League match dataset from Kaggle and place it in the project folder.
+3. Run `part_a_simple_regression.R`, then `part_b_multiple_regression.R`.
 
 ## 🛠 Tools
 
-R · Linear regression · Statistical inference · Data visualization
+R · OLS regression · Hypothesis testing · Residual diagnostics · Data visualization
 
 ## 👥 Contributors
 
 - **Yuval Toledano** — [GitHub](https://github.com/YuvalToledano10)
-- **Yuval Matyovis** — [GitHub](https://github.com/YuvalMatyovis) / Contributors
-* **Yuval Toledano**  - (https://github.com/YuvalToledano10)
-* **yuval matyovis** - (https://github.com/YuvalMatyovis)
+- **Yuval Matyovis** — [GitHub](https://github.com/YuvalMatyovis)
+- **Arad Neus**
